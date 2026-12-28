@@ -30,6 +30,7 @@ You need Node 22 or later, and a release of study. There is nothing to install.
 ```bash
 tar xzf study.tar.gz                                     # from the releases of this repository
 node study/study.mjs check course.json                   # says what is wrong, and where
+node study/study.mjs serve course.json                   # shows it at http://127.0.0.1:4180/
 node study/study.mjs build course.json --out site        # a static site
 ```
 

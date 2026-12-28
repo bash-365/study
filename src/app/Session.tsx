@@ -1,7 +1,7 @@
 // A row of questions, one at a time, each explained as soon as it is answered.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DataQuestion } from '../course/data';
-import { answered, isRight, ordered } from '../lib/mark';
+import { answered, isRight, letter, ordered } from '../lib/mark';
 import { record } from '../lib/review';
 import type { Answer, Given } from '../lib/store';
 import { type App, plural } from './context';
@@ -109,8 +109,17 @@ export function Session({
         <span className="quiet">{done ? `${right} of ${plural(done, 'answer')} right` : ''}</span>
       </div>
       <p className="quiet keys">
-        Keys: <kbd>A</kbd> to <kbd>E</kbd> choose, <kbd>Enter</kbd> checks and goes on, <kbd>N</kbd>{' '}
-        and <kbd>P</kbd> move.
+        Keys:{' '}
+        {question.options ? (
+          <>
+            <kbd>A</kbd> to <kbd>{letter(question.options.length - 1)}</kbd> choose
+          </>
+        ) : (
+          <>
+            <kbd>I</kbd> goes to the field
+          </>
+        )}
+        , <kbd>Enter</kbd> checks and goes on, <kbd>N</kbd> and <kbd>P</kbd> move.
       </p>
     </section>
   );

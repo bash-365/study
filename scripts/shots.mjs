@@ -18,11 +18,10 @@ await Promise.all(
         await page.goto(`file://${resolve(site)}/${path}`);
         if (path.startsWith('practice/')) {
           await page.getByRole('button', { name: 'Start' }).click();
-          await page
-            .locator('.option')
-            .first()
-            .click()
-            .catch(() => {});
+          // The first question may be one to type an answer to.
+          const option = page.locator('.option').first();
+          await page.locator('.ask').waitFor();
+          if (await option.count()) await option.click();
         }
         await page.screenshot({
           path: `${out}/${name}-${path.split('?')[0].replaceAll('/', '-').replace('.html', '')}.png`,

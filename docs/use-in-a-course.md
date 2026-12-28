@@ -28,6 +28,25 @@ node study/study.mjs build course.json --out site --url https://example.org/cour
 
 LPIC-1 ([`lpic-1/tools/site`](https://github.com/bash-365/bashos/blob/main/lpic-1/tools/site)) and LSAT ([`lsat-site/build`](https://github.com/bamr87/law-ai/blob/main/lsat-site/build)) do this in a small script. With `STUDY=<path to dist>` they use a copy that you built yourself, to try a change here before it is released.
 
+## See it on your computer
+
+```sh
+./course.py > course.json
+node study/study.mjs serve course.json          # http://127.0.0.1:4180/
+```
+
+`serve` shows the same pages that `build` writes, and only your own computer can open them. Leave it running and export again: when the file has changed, reload the page. If the new file has a mistake, `serve` says so and keeps the site that worked.
+
+Use the same port each time. The browser keeps your progress by address, and the port is a part of it. `--port` chooses another one.
+
+LPIC-1, from a copy of bashos beside this one (on its branch `feature/lpic-1-study-site` until [bashos#229](https://github.com/bash-365/bashos/pull/229) is merged):
+
+```sh
+npm run build
+python3 ../bashos/lpic-1/tools/course.py > dist-lpic-1.json
+node dist/study.mjs serve dist-lpic-1.json
+```
+
 ## Test the site
 
 The page checks of this repository work on any course: they open the pages in a browser, wide and on a phone, light and dark, and look for accessibility problems, errors, requests to other servers, and anything wider than the screen.
