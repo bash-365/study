@@ -1,0 +1,26 @@
+name: CI
+
+# A thin caller of the fleet's shared gate (bamr87/bamr87 .github/workflows/standard-ci.yml), which
+# also runs the lint kit. The test command is the same one that a contributor runs.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    uses: bamr87/bamr87/.github/workflows/standard-ci.yml@v2
+    with:
+      node-version: "24"
+      test-command: npx playwright install --with-deps chromium && npm run check
+      # A test compares the documentation with the format.
+      skip-docs-only: false
+    secrets: inherit

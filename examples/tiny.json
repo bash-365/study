@@ -1,0 +1,412 @@
+{
+  "schema": "study/course/v1",
+  "id": "tiny",
+  "title": "Tiny Course",
+  "summary": "A course of two topics that uses every part of the format. It is the example of the documentation and the material of the tests.",
+  "edition": "Edition 1",
+  "checked": "2026-12-27",
+  "language": "en",
+  "skin": "air",
+  "notice": "This is an example. It prepares for no exam.",
+  "source": "https://github.com/bash-365/study/blob/main/examples/tiny.json",
+  "feedback": "https://github.com/bash-365/study/issues/new",
+  "links": [
+    {
+      "title": "The course format",
+      "url": "https://github.com/bash-365/study/blob/main/docs/course-format.md",
+      "note": "what each field means"
+    }
+  ],
+  "start": "Read the first lesson, then practise. **Everything is kept in your browser.**",
+  "topics": [
+    {
+      "id": "files",
+      "code": "1",
+      "title": "Files",
+      "summary": "Finding out what is there.",
+      "about": "The commands of this topic only look. They change nothing.",
+      "links": [
+        {
+          "title": "GNU coreutils",
+          "url": "https://www.gnu.org/software/coreutils/manual/",
+          "note": "the manual of these commands"
+        }
+      ]
+    },
+    {
+      "id": "reasoning",
+      "code": "2",
+      "title": "Reasoning",
+      "summary": "Reading an argument."
+    }
+  ],
+  "objectives": [
+    {
+      "id": "1.1",
+      "code": "1.1",
+      "topic": "files",
+      "title": "List files",
+      "weight": 3,
+      "terms": ["ls", "ls -l"]
+    },
+    {
+      "id": "1.2",
+      "code": "1.2",
+      "topic": "files",
+      "title": "Read files",
+      "weight": 1,
+      "terms": ["cat", "head"]
+    },
+    {
+      "id": "assume",
+      "topic": "reasoning",
+      "title": "Find the assumption",
+      "weight": 2,
+      "method": "1. Find the conclusion.\n2. Find what it is based on.\n3. Ask what has to be true for the step between them."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "list-files",
+      "code": "1.1",
+      "topic": "files",
+      "title": "List files",
+      "summary": "What `ls` shows.",
+      "objectives": ["1.1"],
+      "concepts": ["hidden-file"],
+      "body": "`ls` lists the files of a directory. A name that begins with a dot is a [[concept:hidden-file|hidden file]].\n\n## The long form\n\n```bash\nls -l        # one line for each file\nls -la       # hidden files too\n```\n\n| Option | Shows |\n| --- | --- |\n| `-l` | mode, owner, size, date |\n| `-a` | hidden files too |\n\n> [!warning] Mind the case\n> `-A` is not `-a`: it leaves out `.` and `..`.\n\n## Then\n\nDo [[lab:count|the lab]].",
+      "references": [
+        {
+          "title": "GNU coreutils: ls",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html",
+          "note": "all options"
+        }
+      ]
+    },
+    {
+      "id": "read-files",
+      "code": "1.2",
+      "topic": "files",
+      "title": "Read files",
+      "summary": "From the first line to the last.",
+      "objectives": ["1.2"],
+      "body": "`cat` prints a file. `head -n 3` prints its first three lines. See [[lesson:list-files]] for finding it."
+    },
+    {
+      "id": "assumptions",
+      "topic": "reasoning",
+      "title": "What an argument assumes",
+      "objectives": ["assume"],
+      "concepts": ["assumption"],
+      "body": "An argument goes from its premises to a conclusion. What it needs and does not say is an [[concept:assumption|assumption]].\n\n> [!example] Rain\n> The street is wet, so it rained. This assumes that nothing else wets the street."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "hidden-file",
+      "title": "Hidden file",
+      "summary": "A file whose name begins with a dot. `ls` shows it only with `-a` or `-A`.",
+      "topics": ["files"],
+      "related": ["assumption"],
+      "references": [
+        {
+          "title": "GNU coreutils: ls",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/ls-invocation.html"
+        }
+      ]
+    },
+    {
+      "id": "assumption",
+      "title": "Assumption",
+      "summary": "What an argument needs and does not say.",
+      "body": "Test it: deny the assumption. If the conclusion no longer follows, the argument needed it.",
+      "topics": ["reasoning"]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "first",
+      "title": "The first hour",
+      "summary": "The shortest way through.",
+      "lessons": ["list-files", "assumptions"]
+    }
+  ],
+  "passages": [
+    {
+      "id": "town",
+      "title": "The town's new bus",
+      "body": "The town bought a new bus in spring. In summer, fewer people drove to work.\n\nThe mayor concludes that the bus made people leave their cars at home."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-long",
+      "objective": "1.1",
+      "level": "easy",
+      "ask": "Which command shows the size of each file?",
+      "options": [
+        {
+          "text": "`ls -l`",
+          "right": true
+        },
+        {
+          "text": "`ls -a`"
+        },
+        {
+          "text": "`ls -r`"
+        },
+        {
+          "text": "`ls -1`"
+        }
+      ],
+      "why": "`-l` is the long form, with the size. [[option:2]] adds hidden files, and [[option:4]] only puts one name on each line."
+    },
+    {
+      "id": "q-hidden",
+      "objective": "1.1",
+      "level": "medium",
+      "ask": "Which **two** commands show hidden files?",
+      "options": [
+        {
+          "text": "`ls -a`",
+          "right": true
+        },
+        {
+          "text": "`ls -A`",
+          "right": true
+        },
+        {
+          "text": "`ls -h`"
+        },
+        {
+          "text": "`ls -d`"
+        }
+      ],
+      "why": "`-a` shows all of them, `-A` leaves out `.` and `..`.",
+      "concepts": ["hidden-file"]
+    },
+    {
+      "id": "q-type",
+      "objective": "1.1",
+      "level": "medium",
+      "ask": "Which command lists files? Type its name.",
+      "accept": ["ls", "/bin/ls"],
+      "why": "`ls` is short for list."
+    },
+    {
+      "id": "q-one",
+      "objective": "1.1",
+      "level": "hard",
+      "ask": "What does `ls -d */` list?",
+      "options": [
+        {
+          "text": "The directories here",
+          "right": true
+        },
+        {
+          "text": "The files in every directory here"
+        },
+        {
+          "text": "Deleted files"
+        }
+      ],
+      "why": "The shell replaces `*/` by the names of the directories, and `-d` lists them, not what is in them."
+    },
+    {
+      "id": "q-head",
+      "objective": "1.2",
+      "level": "easy",
+      "ask": "Which command prints the first three lines of `a.txt`?",
+      "options": [
+        {
+          "text": "`head -n 3 a.txt`",
+          "right": true
+        },
+        {
+          "text": "`tail -n 3 a.txt`"
+        },
+        {
+          "text": "`cat -n 3 a.txt`"
+        }
+      ],
+      "why": "`head` prints the beginning, `tail` the end.",
+      "keep": true,
+      "note": "The options of this question stay in their order.",
+      "references": [
+        {
+          "title": "GNU coreutils: head",
+          "url": "https://www.gnu.org/software/coreutils/manual/html_node/head-invocation.html"
+        }
+      ]
+    },
+    {
+      "id": "q-cat",
+      "objective": "1.2",
+      "level": "easy",
+      "ask": "Which command numbers all lines of a file as it prints it?",
+      "options": [
+        {
+          "text": "`cat -n`",
+          "right": true
+        },
+        {
+          "text": "`cat -s`"
+        },
+        {
+          "text": "`cat -v`"
+        }
+      ],
+      "why": "`-n` numbers the lines, `-s` squeezes empty ones, `-v` shows what cannot be printed."
+    },
+    {
+      "id": "q-bus-1",
+      "objective": "assume",
+      "level": "medium",
+      "passage": "town",
+      "ask": "Which assumption does the mayor's argument need?",
+      "options": [
+        {
+          "text": "Nothing else happened that made people drive less.",
+          "right": true
+        },
+        {
+          "text": "The bus was cheap."
+        },
+        {
+          "text": "Every driver owns one car."
+        }
+      ],
+      "why": "If something else explains the change, the bus need not be the cause. Neither [[option:2]] nor [[option:3]] matters for that.",
+      "concepts": ["assumption"],
+      "steps": [
+        {
+          "title": "Find the conclusion",
+          "text": "The last sentence: the bus made people leave their cars at home."
+        },
+        {
+          "title": "Find the gap",
+          "text": "Two things happened one after the other. The argument makes one the cause of the other."
+        },
+        {
+          "title": "Pick",
+          "text": "[[option:1]] closes this gap.",
+          "spoiler": true
+        }
+      ]
+    },
+    {
+      "id": "q-bus-2",
+      "objective": "assume",
+      "level": "hard",
+      "passage": "town",
+      "ask": "Which fact weakens the argument most?",
+      "options": [
+        {
+          "text": "The largest employer let people work from home in summer.",
+          "right": true
+        },
+        {
+          "text": "The bus is red."
+        },
+        {
+          "text": "The bus drove every day."
+        }
+      ],
+      "why": "It is another cause for fewer cars."
+    }
+  ],
+  "exams": [
+    {
+      "id": "short",
+      "title": "Short exam",
+      "about": "Two sections with a rest between them.",
+      "sections": [
+        {
+          "title": "Files",
+          "minutes": 5,
+          "pick": [
+            {
+              "objective": "1.1",
+              "count": 2
+            },
+            {
+              "objective": "1.2",
+              "count": 1
+            }
+          ],
+          "break": 1
+        },
+        {
+          "title": "Reasoning",
+          "minutes": 4,
+          "pick": [
+            {
+              "topic": "reasoning",
+              "count": 2
+            }
+          ]
+        }
+      ],
+      "code": "T-1"
+    }
+  ],
+  "labs": [
+    {
+      "id": "count",
+      "title": "Count the files",
+      "objective": "1.1",
+      "task": "Write the number of files in `/etc` whose names end in `.conf` to `~/count`.",
+      "commands": [
+        {
+          "title": "In any terminal",
+          "run": "ls /etc/*.conf | wc -l > ~/count"
+        }
+      ],
+      "needs": "A computer with Linux.",
+      "hint": "`wc -l` counts lines.",
+      "solution": "```bash\nls /etc/*.conf | wc -l > ~/count\n```"
+    }
+  ],
+  "essays": [
+    {
+      "id": "bus",
+      "topic": "reasoning",
+      "title": "Judge the mayor's argument",
+      "task": "In a few sentences, say what the mayor's argument assumes, and what would make it stronger.",
+      "minutes": 10,
+      "rubric": [
+        {
+          "title": "The assumption",
+          "levels": [
+            {
+              "points": 0,
+              "text": "Is missing."
+            },
+            {
+              "points": 1,
+              "text": "Is named."
+            },
+            {
+              "points": 2,
+              "text": "Is named, and you say why the argument needs it."
+            }
+          ]
+        },
+        {
+          "title": "A way to test it",
+          "levels": [
+            {
+              "points": 0,
+              "text": "Is missing."
+            },
+            {
+              "points": 1,
+              "text": "Would tell the two causes apart."
+            }
+          ]
+        }
+      ],
+      "model": "The mayor takes for granted that nothing else kept cars at home. Counting passengers who used to drive would test this."
+    }
+  ]
+}
