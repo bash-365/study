@@ -479,6 +479,15 @@ input[type='checkbox'] {
 .rows .name {
   flex: 1;
 }
+/* What a lab needs can be a sentence: below its name, so that it does not squeeze it. */
+.rows li:has(> a > .quiet) > a {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.rows li > a > .quiet {
+  flex-basis: 100%;
+  padding-left: calc(1.1rem + var(--zer0-space-3));
+}
 .rows li > p {
   margin: -0.35rem 0 0.6rem;
   padding-left: 2.35rem;

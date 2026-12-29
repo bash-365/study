@@ -16,6 +16,7 @@ for (const theme of ['light', 'dark'] as const) {
   for (const path of pages) {
     test(`${path} in ${theme}: accessible, no errors, nothing wider than the screen`, async ({
       page,
+      baseURL,
     }) => {
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(String(error)));
@@ -23,7 +24,7 @@ for (const theme of ['light', 'dark'] as const) {
       page.on(
         'request',
         (request) =>
-          !request.url().startsWith('http://127.0.0.1:4179/') &&
+          !request.url().startsWith(new URL('/', baseURL).href) &&
           errors.push(`asks another server: ${request.url()}`)
       );
       await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });

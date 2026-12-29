@@ -11,6 +11,7 @@ npm install && npx playwright install chromium
 npm run check                                    # everything below, in the right order
 npm run types; npm run lint; npm test            # without a browser, seconds
 npm run build && npm run example                 # dist/, and dist-example/ from examples/tiny.json
+node dist/study.mjs serve examples/tiny.json     # a course at http://127.0.0.1:4180/
 npx playwright test                              # the example in a browser: wide and phone
 STUDY_SITE=<directory> npx playwright test pages # the page checks on the site of any course
 node scripts/shots.mjs <site> <out> <pages...>   # pictures: wide in light, phone in dark
@@ -26,9 +27,9 @@ npm run release                                  # dist-release/study.tar.gz and
 | `src/app/` | The parts that need a browser: practice, exams, review, writing, progress, search |
 | `src/lib/` | Logic without a screen: marking, exams, review, progress, storage |
 | `src/styles/` | `tokens.css` is copied from [zer0-mistakes](https://github.com/bamr87/zer0-mistakes) by `scripts/tokens.mjs`, and `study.css` uses it |
-| `src/cli.ts` | `study check`, `study build`, `study version` |
+| `src/cli.ts`, `src/serve.ts` | `study check`, `study build`, `study serve`, `study version` |
 | `examples/tiny.json` | A course that uses every part of the format. The tests use it |
-| `e2e/` | Browser tests: `pages.spec.ts` for the pages of any course, `reader.spec.ts` for what a reader does with the example |
+| `e2e/` | Browser tests: `pages.spec.ts` for the pages of any course, `reader.spec.ts` for what a reader does with the example, `serve.spec.ts` for `study serve` |
 
 ## Rules
 

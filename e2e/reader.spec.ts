@@ -145,6 +145,27 @@ test('lessons and labs: done stays done, and the home page knows what is next', 
   await expect(page.locator('[data-lab=count]')).toHaveClass(/is-done/);
 });
 
+test('labs: what one needs is below its name, not beside it', async ({ page }) => {
+  await page.goto('labs/index.html');
+  const row = page.locator('[data-lab]', { has: page.locator('.quiet') }).first();
+  const name = (await row.locator('.name').boundingBox())!;
+  const needs = (await row.locator('.quiet').boundingBox())!;
+  expect(needs.y).toBeGreaterThanOrEqual(name.y + name.height);
+});
+
+test('practice names the keys that the question has', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keys are not shown where there is no keyboard');
+  await page.goto('practice/index.html?objective=1.1');
+  await page.getByRole('button', { name: 'Start' }).click();
+  for (let i = 0; i < 4; i++) {
+    const options = await page.locator('.option').count();
+    await expect(page.locator('.keys')).toContainText(
+      options ? `A to ${'ABCDE'[options - 1]} choose` : 'I goes to the field'
+    );
+    await page.getByRole('button', { name: 'Skip' }).click();
+  }
+});
+
 test('search', async ({ page, isMobile }) => {
   await page.goto('guide/read-files.html');
   if (isMobile) await page.getByRole('button', { name: /Search/ }).click();
