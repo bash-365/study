@@ -24,3 +24,12 @@ jobs:
       # A test compares the documentation with the format.
       skip-docs-only: false
     secrets: inherit
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/local.sh up examples/tiny.json
+      - run: curl -fsS --retry 3 http://127.0.0.1:4180/ | grep -F 'Tiny Course'
+      - run: scripts/local.sh down examples/tiny.json

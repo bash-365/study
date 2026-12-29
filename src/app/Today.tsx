@@ -1,7 +1,8 @@
 // The home page's first question: what now?
 import { useState } from 'react';
 import { due } from '../lib/review';
-import { plan, standing, together } from '../lib/progress';
+import { dayOf, goalOf, parts, plan, standing, together, wanted } from '../lib/progress';
+import type { State } from '../lib/store';
 import { type App, label, percent, plural, useStudy } from './context';
 
 export function Today({ app }: { app: App }) {
@@ -9,9 +10,25 @@ export function Today({ app }: { app: App }) {
   const [now] = useState(() => Date.now());
   const { days, next, daily, lessons, questions, labs } = plan(app.data, state, now);
   const waiting = due(state, now).filter((id) => app.question.has(id)).length;
-  const share = together([...standing(app.data, state).values()]);
+  const goal = goalOf(app.data, state);
+  const want = wanted(app.data, state);
+  const share = together([...standing(app.data, state).values()].filter((s) => want(s.id)));
   const begun = state.answers.length > 0 || Object.keys(state.read).length > 0;
   const running = state.running && app.data.exams.find((e) => e.id === state.running!.exam);
+  const choose = (id: string) =>
+    app.store.set(({ goal: _, ...s }) =>
+      // A day that was there before the first choice was meant for this exam.
+      id ? { ...s, goal: id, days: s.days ?? (s.day ? { [id]: s.day } : {}) } : s
+    );
+  const setDay = (day: string) =>
+    app.store.set((s): State => {
+      if (!goal) {
+        const { day: _, ...rest } = s;
+        return day ? { ...rest, day } : rest;
+      }
+      const { [goal.id]: _, ...rest } = s.days ?? {};
+      return { ...s, days: day ? { ...rest, [goal.id]: day } : rest };
+    });
   return (
     <section className="today" aria-labelledby="today">
       <h2 id="today">{begun ? 'Go on' : 'Where to begin'}</h2>
@@ -50,9 +67,11 @@ export function Today({ app }: { app: App }) {
         )}
         {!next && !!app.data.exams.length && (
           <li>
-            <a href="exams/index.html">
+            <a href={goal ? `exams/${goal.id}.html` : 'exams/index.html'}>
               <strong>Take a mock exam</strong>
-              <span className="quiet">You have read every lesson</span>
+              <span className="quiet">
+                You have read every lesson{goal ? ` for ${goal.title}` : ''}
+              </span>
             </a>
           </li>
         )}
@@ -62,20 +81,31 @@ export function Today({ app }: { app: App }) {
           <span className="meter" aria-hidden="true">
             <i style={{ width: percent(share) }} />
           </span>
-          <span>{percent(share)} of the course, counted by weight</span>
+          <span>
+            {percent(share)} of {goal ? goal.title : 'the course'}, counted by weight
+          </span>
         </p>
       )}
       <form className="day">
+        {parts(app.data).size > 0 && (
+          <label>
+            You prepare for{' '}
+            <select value={goal?.id ?? ''} onChange={(e) => choose(e.target.value)}>
+              <option value="">{app.data.exams.length === 2 ? 'Both exams' : 'All exams'}</option>
+              {app.data.exams.map((exam) => (
+                <option key={exam.id} value={exam.id}>
+                  {exam.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           The day of your exam{' '}
           <input
             type="date"
-            value={state.day ?? ''}
-            onChange={(e) =>
-              app.store.set(({ day: _, ...s }) =>
-                e.target.value ? { ...s, day: e.target.value } : s
-              )
-            }
+            value={dayOf(app.data, state) ?? ''}
+            onChange={(e) => setDay(e.target.value)}
           />
         </label>
         {daily && (

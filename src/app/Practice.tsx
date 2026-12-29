@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
 import type { DataQuestion } from '../course/data';
 import { shuffled } from '../lib/mark';
-import { extras, latest } from '../lib/progress';
+import { extras, goalOf, latest, parts } from '../lib/progress';
 import { type App, label, useStudy } from './context';
 import { Ended, Session } from './Session';
 
 interface Filter {
+  exam: string;
   topic: string;
   objective: string;
   level: string;
+  answer: '' | 'choose' | 'type';
   which: 'all' | 'new' | 'missed';
   count: number;
   lesson: string;
@@ -20,12 +22,22 @@ function fromAddress(app: App): Filter {
   const known = (list: { id: string }[], id: string | null) =>
     id && list.some((item) => item.id === id) ? id : '';
   const objective = known(app.data.objectives, query.get('objective'));
+  const topic = objective
+    ? app.topicOf.get(objective)!
+    : known(app.data.topics, query.get('topic'));
+  const lesson = known(app.data.lessons, query.get('lesson'));
+  const concept = known(app.data.concepts, query.get('concept'));
+  // An address that asks for something gets it, whatever exam the reader prepares for.
+  const goal = topic || lesson || concept ? '' : (goalOf(app.data, app.store.get())?.id ?? '');
+  const exams = app.data.exams.filter((exam) => parts(app.data).has(exam.id));
   return {
+    exam: known(exams, query.get('exam')) || goal,
     objective,
-    topic: objective ? app.topicOf.get(objective)! : known(app.data.topics, query.get('topic')),
-    lesson: known(app.data.lessons, query.get('lesson')),
-    concept: known(app.data.concepts, query.get('concept')),
+    topic,
+    lesson,
+    concept,
     level: '',
+    answer: '',
     which: 'all',
     count: 10,
   };
@@ -42,9 +54,13 @@ export function Practice({ app }: { app: App }) {
   const extra = filter.topic || filter.lesson || filter.concept ? new Set<string>() : extras(data);
   const lesson = data.lessons.find((l) => l.id === filter.lesson);
   const concept = data.concepts.find((c) => c.id === filter.concept);
+  const exams = useMemo(() => parts(data), [data]);
+  const scope = exams.get(filter.exam);
   const pool = data.questions.filter(
     (q) =>
       !extra.has(q.objective) &&
+      (!scope || scope.has(q.objective)) &&
+      (!filter.answer || (filter.answer === 'type') === Boolean(q.accept)) &&
       (!filter.topic || app.topicOf.get(q.objective) === filter.topic) &&
       (!filter.objective || q.objective === filter.objective) &&
       (!filter.level || q.level === filter.level) &&
@@ -100,7 +116,9 @@ export function Practice({ app }: { app: App }) {
   const levels = ['easy', 'medium', 'hard'].filter((level) =>
     data.questions.some((q) => q.level === level)
   );
-  const objectives = data.objectives.filter(
+  const inExam = data.objectives.filter((o) => !scope || scope.has(o.id));
+  const typed = data.questions.filter((q) => q.accept).length;
+  const objectives = inExam.filter(
     (o) =>
       (!filter.topic || o.topic === filter.topic) &&
       data.questions.some((q) => q.objective === o.id)
@@ -132,6 +150,22 @@ export function Practice({ app }: { app: App }) {
       )}
       {!lesson && !concept && (
         <>
+          {exams.size > 0 && (
+            <label>
+              Exam
+              <select
+                value={filter.exam}
+                onChange={(e) => set({ exam: e.target.value, topic: '', objective: '' })}
+              >
+                <option value="">{exams.size === 2 ? 'Both exams' : 'All exams'}</option>
+                {data.exams.map((exam) => (
+                  <option key={exam.id} value={exam.id}>
+                    {exam.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             Topic
             <select
@@ -139,11 +173,13 @@ export function Practice({ app }: { app: App }) {
               onChange={(e) => set({ topic: e.target.value, objective: '' })}
             >
               <option value="">All topics</option>
-              {data.topics.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.code} {t.title}
-                </option>
-              ))}
+              {data.topics
+                .filter((t) => !scope || inExam.some((o) => o.topic === t.id))
+                .map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.code} {t.title}
+                  </option>
+                ))}
             </select>
           </label>
           <label>
@@ -167,6 +203,19 @@ export function Practice({ app }: { app: App }) {
             {levels.map((l) => (
               <option key={l}>{l}</option>
             ))}
+          </select>
+        </label>
+      )}
+      {typed > 0 && typed < data.questions.length && (
+        <label>
+          Answers
+          <select
+            value={filter.answer}
+            onChange={(e) => set({ answer: e.target.value as Filter['answer'] })}
+          >
+            <option value="">To choose or to type</option>
+            <option value="choose">To choose</option>
+            <option value="type">To type</option>
           </select>
         </label>
       )}

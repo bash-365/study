@@ -10,6 +10,7 @@ A course says what there is to learn. study makes a website of it, the same one 
 - **Review.** A missed question comes back after a day, and later after longer pauses ([FSRS](https://github.com/open-spaced-repetition)).
 - **Labs.** What to do on a real system, how to start it and how to check it.
 - **Writing.** An essay with a clock, a rubric to judge it with, and a model answer.
+- **One exam at a time.** Where a certification has several, such as 101 and 102 of LPIC-1, the reader chooses one, with its day. The plan, the practice and the progress keep to it.
 - **Progress.** Kept in the browser of the reader, with a file to take it elsewhere. No account, no tracking, no request to another server.
 
 The site is plain HTML that works without JavaScript for reading, from any web server or straight from a disk. Every page is checked for WCAG 2.2 AA, in light and dark.
@@ -22,6 +23,17 @@ The site is plain HTML that works without JavaScript for reading, from any web s
 | LSAT | [bamr87/law-ai](https://github.com/bamr87/law-ai/tree/main/lsat-site) | <https://bamr87.github.io/law-ai/> |
 
 The content stays where it is maintained. This repository has no course but the [example](examples/tiny.json).
+
+## See one on your computer
+
+With [Podman](https://podman.io) or Docker, Bash and Git. Nothing else has to be installed, and Node only runs in the container.
+
+```bash
+scripts/local.sh up lpic-1        # http://127.0.0.1:4180/, for this computer only
+scripts/local.sh down lpic-1      # your progress stays in your browser
+```
+
+`up` builds study from this copy, downloads the newest version of the course and shows it. Run it again to update both. It also takes a course file: `scripts/local.sh up examples/tiny.json --port 4185`.
 
 ## Make a course
 
