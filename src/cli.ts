@@ -20,12 +20,13 @@ import { type Files, serve } from './serve';
 const PORT = 4180;
 const USAGE = `study check <course.json>
 study build <course.json> --out <directory> [--url <address>]
-study serve <course.json> [--port <number>]
+study serve <course.json> [--port <number>] [--host <address>]
 study version
 
 check   says what is wrong with a course file
 build   checks it, and writes a static site that any web server can serve; the address is for its sitemap
-serve   checks it, and shows the site on this computer, at port ${PORT}; a change of the file is there after a reload
+serve   checks it, and shows the site on this computer, at port ${PORT}; a change of the file is there after a reload.
+        With --host, others can open it too: 0.0.0.0 is for a container
 `;
 /** Written into each site, so that a build only ever empties a directory of its own. */
 const MARK = '.study';
@@ -82,10 +83,10 @@ function build(course: Course, directory: string, url?: string): number {
   return 0;
 }
 
-async function show(course: Course, file: string, port: number): Promise<number> {
+async function show(course: Course, file: string, port: number, host: string): Promise<number> {
   let files = make(course);
   try {
-    await serve(() => files, port);
+    await serve(() => files, port, host);
   } catch (error) {
     const taken = (error as NodeJS.ErrnoException).code === 'EADDRINUSE';
     process.stderr.write(
@@ -95,7 +96,9 @@ async function show(course: Course, file: string, port: number): Promise<number>
     );
     return 1;
   }
-  process.stdout.write(`${summary(course)}\nhttp://127.0.0.1:${port}/  (Ctrl+C stops it)\n`);
+  process.stdout.write(`${summary(course)}\nhttp://${host}:${port}/  (Ctrl+C stops it)\n`);
+  // The first process of a container gets no default for these, and would only stop when it is killed.
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => process.exit(0));
   // Asked again and again, because an editor may replace the file, which ends other ways to watch it.
   watchFile(file, { interval: 300 }, ({ size }) => {
     // Gone or empty: somebody is writing it.
@@ -118,6 +121,7 @@ async function main(): Promise<number> {
       out: { type: 'string' },
       url: { type: 'string' },
       port: { type: 'string' },
+      host: { type: 'string', default: '127.0.0.1' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -147,7 +151,7 @@ async function main(): Promise<number> {
     return 1;
   }
   if (command === 'build') return build(course, values.out!, values.url);
-  if (command === 'serve') return show(course, file, port);
+  if (command === 'serve') return show(course, file, port, values.host);
   process.stdout.write(`${summary(course)}. No problems.\n`);
   return 0;
 }

@@ -1,4 +1,5 @@
 import type { Data } from '../course/data';
+import type { Exam } from '../course/types';
 import type { State } from './store';
 
 /** The last answer to each question: a second try counts, the first one no longer does. */
@@ -75,20 +76,57 @@ export function together(list: Standing[]): number {
 export const extras = (data: Pick<Data, 'objectives'>) =>
   new Set(data.objectives.filter((o) => o.weight === 0).map((o) => o.id));
 
+/**
+ * The exams that a reader prepares for one at a time, with the objectives of each: 101 and 102 of
+ * LPIC-1. Exams that ask for the same things are only different ways to test them, and then there is
+ * nothing to choose: the map is empty.
+ */
+export function parts(course: {
+  exams?: Exam[];
+  objectives: { id: string; topic: string }[];
+}): Map<string, Set<string>> {
+  const all = new Map(
+    (course.exams ?? []).map((exam) => {
+      const picks = exam.sections.flatMap((section) => section.pick);
+      const mine = course.objectives.filter((o) =>
+        picks.some((pick) => (pick.objective ? pick.objective === o.id : pick.topic === o.topic))
+      );
+      return [exam.id, new Set(mine.map((o) => o.id))];
+    })
+  );
+  const sum = [...all.values()].reduce((n, scope) => n + scope.size, 0);
+  const apart = new Set([...all.values()].flatMap((scope) => [...scope])).size === sum;
+  return all.size > 1 && apart ? all : new Map();
+}
+
+/** The exam that the reader has chosen to prepare for, if the course still has it. */
+export const goalOf = (data: Pick<Data, 'exams' | 'objectives'>, state: State) =>
+  data.exams.find((exam) => exam.id === state.goal && parts(data).has(exam.id)) ?? null;
+
+export const dayOf = (data: Pick<Data, 'exams' | 'objectives'>, state: State) => {
+  const goal = goalOf(data, state);
+  return goal ? state.days?.[goal.id] : state.day;
+};
+
+/** Whether the reader has to know an objective: the exam asks for it, and it is the exam they chose. */
+export function wanted(data: Pick<Data, 'exams' | 'objectives'>, state: State) {
+  const extra = extras(data);
+  const mine = parts(data).get(goalOf(data, state)?.id ?? '');
+  return (objective: string) => !extra.has(objective) && (!mine || mine.has(objective));
+}
+
 /** Days until the exam, and what is left for each of them. */
 export function plan(data: Data, state: State, now = Date.now()) {
-  const extra = extras(data);
+  const want = wanted(data, state);
   const lessons = data.lessons.filter(
     (lesson) =>
-      !state.read[lesson.id] &&
-      !(lesson.objectives.length && lesson.objectives.every((o) => extra.has(o)))
+      !state.read[lesson.id] && (!lesson.objectives.length || lesson.objectives.some(want))
   );
-  const labs = data.labs.filter((lab) => !state.labs[lab.id] && !extra.has(lab.objective));
+  const labs = data.labs.filter((lab) => !state.labs[lab.id] && want(lab.objective));
   const last = latest(state);
-  const questions = data.questions.filter((q) => !last.get(q.id) && !extra.has(q.objective));
-  const days = state.day
-    ? Math.ceil((new Date(`${state.day}T00:00:00`).getTime() - now) / 86_400_000)
-    : null;
+  const questions = data.questions.filter((q) => !last.get(q.id) && want(q.objective));
+  const day = dayOf(data, state);
+  const days = day ? Math.ceil((new Date(`${day}T00:00:00`).getTime() - now) / 86_400_000) : null;
   const per = (n: number) => (days && days > 0 ? Math.ceil(n / days) : null);
   return {
     days,

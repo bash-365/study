@@ -360,7 +360,8 @@ input[type='checkbox'] {
   align-items: center;
   gap: var(--zer0-space-2);
 }
-.day input {
+.day input,
+.day select {
   width: auto;
 }
 .day p {

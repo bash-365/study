@@ -123,6 +123,8 @@ An **exam** has an **`id`**, a **`title`** and **`sections`**, and maybe a `code
 { "title": "Files", "minutes": 5, "pick": [{ "objective": "1.1", "count": 2 }, { "topic": "reasoning", "count": 1 }], "break": 1 }
 ```
 
+If a course has several exams, and no objective is in two of them, they are the parts of one certification, such as 101 and 102 of LPIC-1. The reader can then choose the one to prepare for, and the plan, the practice and the progress keep to it. This follows from the picks, and needs no field.
+
 Each `pick` has a **`count`**, and either an `objective` or a `topic`. Questions that the reader has not seen come first, and passages stay whole.
 
 ## Work on a real system

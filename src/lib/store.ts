@@ -52,6 +52,9 @@ export interface State {
   essays: Record<string, { text: string; handed?: number; points?: Record<number, number> }>;
   /** The day of the real exam, such as 2027-03-01. */
   day?: string;
+  /** In a course with several exams: the one the reader prepares for, and the day of each. */
+  goal?: string;
+  days?: Record<string, string>;
 }
 
 export const EMPTY: State = {
@@ -79,6 +82,8 @@ export function parse(value: unknown): State | null {
       ? (part as T[]).filter((item) => item && typeof item === 'object' && good(item))
       : [];
   const number = (item: unknown) => typeof item === 'number';
+  const date = (item: unknown) => typeof item === 'string' && /^\d{4}-\d\d-\d\d$/.test(item);
+  const days = map<string>(from.days, date);
   return {
     v: 1,
     answers: list<Answer>(
@@ -99,9 +104,9 @@ export function parse(value: unknown): State | null {
         ? (from.running as Running)
         : null,
     essays: map(from.essays, (e) => typeof (e as { text?: unknown } | null)?.text === 'string'),
-    ...(typeof from.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(from.day)
-      ? { day: from.day }
-      : {}),
+    ...(date(from.day) ? { day: from.day as string } : {}),
+    ...(typeof from.goal === 'string' ? { goal: from.goal } : {}),
+    ...(Object.keys(days).length ? { days } : {}),
   };
 }
 
@@ -119,6 +124,8 @@ export function merge(a: State, b: State): State {
   for (const [id, card] of Object.entries(b.cards))
     if (!cards[id] || card.due > cards[id].due) cards[id] = card;
   const day = a.day ?? b.day;
+  const goal = a.goal ?? b.goal;
+  const days = { ...b.days, ...a.days };
   return {
     v: 1,
     answers: once([...a.answers, ...b.answers], (x) => `${x.q} ${x.at}`).sort(
@@ -131,6 +138,8 @@ export function merge(a: State, b: State): State {
     running: a.running ?? b.running,
     essays: { ...b.essays, ...a.essays },
     ...(day ? { day } : {}),
+    ...(goal ? { goal } : {}),
+    ...(Object.keys(days).length ? { days } : {}),
   };
 }
 

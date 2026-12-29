@@ -3,11 +3,11 @@ import { compile } from '../src/course/data';
 import { advance, begin, choose, clock, finish, score } from '../src/lib/exam';
 import { answered, isRight, ordered, shuffled } from '../src/lib/mark';
 import { lsatStaticAddress } from '../src/lib/legacy';
-import { latest, plan, standing, together } from '../src/lib/progress';
+import { dayOf, goalOf, latest, parts, plan, standing, together } from '../src/lib/progress';
 import { due, record, schedule } from '../src/lib/review';
 import { type Entry, search } from '../src/lib/search';
 import { type Answer, createStore, EMPTY, keyOf, merge, parse } from '../src/lib/store';
-import { dice, Memory, tiny } from './helpers';
+import { dice, Memory, tiny, twoExams } from './helpers';
 
 const DAY = 86_400_000;
 const NOW = new Date('2027-01-10T12:00:00').getTime();
@@ -180,6 +180,50 @@ describe('progress', () => {
     expect(days).toBe(4);
     expect(daily).toEqual({ lessons: 1, labs: 1, questions: 2 });
     expect(next!.id).toBe('list-files');
+  });
+});
+
+describe('a course with several exams', () => {
+  const data = compile(twoExams());
+  const first = { ...EMPTY, goal: 'one' };
+  test('exams for different objectives are parts, and one can be chosen', () => {
+    expect([...parts(data)].map(([id, scope]) => [id, [...scope]])).toEqual([
+      ['one', ['1.1', '1.2']],
+      ['two', ['assume']],
+    ]);
+    expect(goalOf(data, first)!.id).toBe('one');
+    expect(goalOf(data, EMPTY)).toBeNull();
+    expect(goalOf(data, { ...EMPTY, goal: 'gone' })).toBeNull();
+  });
+  test('exams that share an objective leave nothing to choose', () => {
+    const one = compile(tiny());
+    expect(parts(one).size).toBe(0);
+    const again = { ...one, exams: [...one.exams, { ...one.exams[0]!, id: 'again' }] };
+    expect(parts(again).size).toBe(0);
+    expect(goalOf(again, { ...EMPTY, goal: 'short' })).toBeNull();
+  });
+  test('the plan keeps to the chosen exam', () => {
+    expect(plan(data, EMPTY, NOW)).toMatchObject({ lessons: 3, questions: 8, labs: 1 });
+    expect(plan(data, first, NOW)).toMatchObject({ lessons: 2, questions: 6, labs: 1 });
+    const second = plan(data, { ...EMPTY, goal: 'two' }, NOW);
+    expect(second).toMatchObject({ lessons: 1, questions: 2, labs: 0 });
+    expect(second.next!.id).toBe('assumptions');
+  });
+  test('each exam has its own day', () => {
+    const state = { ...first, day: '2027-05-01', days: { one: '2027-01-14' } };
+    expect(plan(data, state, NOW).days).toBe(4);
+    expect(plan(data, { ...state, goal: 'two' }, NOW).days).toBeNull();
+    expect(dayOf(data, { ...EMPTY, day: '2027-05-01', days: state.days })).toBe('2027-05-01');
+  });
+  test('the choice is stored, checked and merged like the rest', () => {
+    const state = { ...first, days: { one: '2027-01-14' } };
+    expect(parse(JSON.parse(JSON.stringify(state)))).toEqual(state);
+    expect(parse({ v: 1, goal: 3, days: { one: 'soon', two: 4 } })).toEqual(EMPTY);
+    expect(merge(state, { ...EMPTY, goal: 'two', days: { one: 'x', two: '2027-06-01' } })).toEqual({
+      ...EMPTY,
+      goal: 'one',
+      days: { one: '2027-01-14', two: '2027-06-01' },
+    });
   });
 });
 

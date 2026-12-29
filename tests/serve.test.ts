@@ -41,3 +41,11 @@ test('serves this computer only, and what the site is at that moment', async () 
     server.close();
   }
 });
+test('serves others only when it is told to, as in a container', async () => {
+  const server = await serve(() => files, 0, '0.0.0.0');
+  try {
+    expect((server.address() as AddressInfo).address).toBe('0.0.0.0');
+  } finally {
+    server.close();
+  }
+});

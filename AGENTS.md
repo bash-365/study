@@ -14,6 +14,7 @@ npm run build && npm run example                 # dist/, and dist-example/ from
 node dist/study.mjs serve examples/tiny.json     # a course at http://127.0.0.1:4180/
 npx playwright test                              # the example in a browser: wide and phone
 STUDY_SITE=<directory> npx playwright test pages # the page checks on the site of any course
+scripts/local.sh up lpic-1                       # a course in a container, without Node: http://127.0.0.1:4180/
 node scripts/shots.mjs <site> <out> <pages...>   # pictures: wide in light, phone in dark
 npm run release                                  # dist-release/study.tar.gz and its checksum
 ```
@@ -28,8 +29,10 @@ npm run release                                  # dist-release/study.tar.gz and
 | `src/lib/` | Logic without a screen: marking, exams, review, progress, storage |
 | `src/styles/` | `tokens.css` is copied from [zer0-mistakes](https://github.com/bamr87/zer0-mistakes) by `scripts/tokens.mjs`, and `study.css` uses it |
 | `src/cli.ts`, `src/serve.ts` | `study check`, `study build`, `study serve`, `study version` |
+| `Containerfile`, `scripts/local.sh` | study in a container, and a course in it on this computer |
+| `courses/` | Where `local.sh` finds a course by name: its repository and its exporter, never its content |
 | `examples/tiny.json` | A course that uses every part of the format. The tests use it |
-| `e2e/` | Browser tests: `pages.spec.ts` for the pages of any course, `reader.spec.ts` for what a reader does with the example, `serve.spec.ts` for `study serve` |
+| `e2e/` | Browser tests: `pages.spec.ts` for the pages of any course, `reader.spec.ts` for what a reader does with the example, `serve.spec.ts` for `study serve`, `two-exams.spec.ts` for a course with two exams |
 
 ## Rules
 

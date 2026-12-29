@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { keyOf, merge, parse, EMPTY } from '../lib/store';
-import { standing, together } from '../lib/progress';
+import { score } from '../lib/exam';
+import { goalOf, parts, standing, together, wanted } from '../lib/progress';
 import { type App, label, percent, plural, useStudy } from './context';
 import { History } from './ExamRoom';
 
@@ -10,8 +11,11 @@ export function Progress({ app }: { app: App }) {
   const state = useStudy(app);
   const all = standing(app.data, state);
   const share = together([...all.values()]);
+  const goal = goalOf(app.data, state);
+  const want = wanted(app.data, state);
+  const exams = parts(app.data);
   const weak = [...all.values()]
-    .filter((s) => s.tried >= 1 && s.right / s.of < 0.8)
+    .filter((s) => s.tried >= 1 && s.right / s.of < 0.8 && (!goal || want(s.id)))
     .sort((a, b) => b.weight * (1 - b.share) - a.weight * (1 - a.share))
     .slice(0, 3);
   const of = (id: string) => app.data.objectives.find((o) => o.id === id)!;
@@ -30,9 +34,36 @@ export function Progress({ app }: { app: App }) {
         objective. This does not predict a result: a{' '}
         <a href={`${app.root}exams/index.html`}>mock exam</a> is the better test.
       </p>
+      {exams.size > 0 && (
+        <section aria-labelledby="by-exam">
+          <h2 id="by-exam">By exam</h2>
+          <ul className="bars">
+            {app.data.exams.map((exam) => {
+              const done = together([...exams.get(exam.id)!].map((id) => all.get(id)!));
+              const mocks = state.exams.filter((e) => e.exam === exam.id);
+              return (
+                <li key={exam.id}>
+                  <span>
+                    <a href={`${app.root}exams/${exam.id}.html`}>{exam.title}</a>{' '}
+                    <span className="quiet">
+                      {mocks.length
+                        ? `best mock exam ${percent(Math.max(...mocks.map((e) => score(e).share)))}`
+                        : 'no mock exam yet'}
+                    </span>
+                  </span>
+                  <span className="meter" aria-hidden="true">
+                    <i style={{ width: percent(done) }} />
+                  </span>
+                  <span>{percent(done)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       {!!weak.length && (
         <section>
-          <h2>Most worth your time</h2>
+          <h2>Most worth your time{goal ? ` for ${goal.title}` : ''}</h2>
           <ul className="rows">
             {weak.map((s) => (
               <li key={s.id}>

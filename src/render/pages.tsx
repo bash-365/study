@@ -12,6 +12,7 @@ import {
 } from '../course/types';
 import { DEEP, paths, resolver } from '../course/data';
 import { type Heading, renderer, words } from '../course/markdown';
+import { parts } from '../lib/progress';
 
 export interface Page {
   path: string;
@@ -98,6 +99,8 @@ export function pages(course: Course): Page[] {
     const exam = course.topics.filter((t) => t.id === topic).map(examOf)[0];
     return exam ? exam.sections.flatMap((s) => s.pick).reduce((sum, p) => sum + p.count, 0) : 0;
   };
+  // "Exam questions" is enough where there is one exam, and says too little where there are two.
+  const divided = parts(course).size > 0;
   const lessonsOf = (topic: string) => course.lessons.filter((l) => l.topic === topic);
   const weightOf = (topic: string) =>
     course.objectives.filter((o) => o.topic === topic).reduce((sum, o) => sum + (o.weight ?? 0), 0);
@@ -156,7 +159,7 @@ export function pages(course: Course): Page[] {
                     {[
                       count(lessonsOf(topic.id).length, 'lesson'),
                       weightOf(topic.id) && totalOf(topic.id)
-                        ? `${weightOf(topic.id)} of ${totalOf(topic.id)} exam questions`
+                        ? `${weightOf(topic.id)} of ${totalOf(topic.id)} ${divided ? `questions in ${examOf(topic)!.title}` : 'exam questions'}`
                         : '',
                     ]
                       .filter(Boolean)

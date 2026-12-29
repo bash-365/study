@@ -30,8 +30,8 @@ export function find(
   return body === undefined || !type ? null : { type, body };
 }
 
-/** Serves what `files` gives at that moment, to this computer only. */
-export function serve(files: () => Files, port: number): Promise<Server> {
+/** Serves what `files` gives at that moment: to this computer only, unless `host` says otherwise. */
+export function serve(files: () => Files, port: number, host = '127.0.0.1'): Promise<Server> {
   const server = createServer((request, response) => {
     const found = find(files(), request.url ?? '/');
     if (request.method !== 'GET' && request.method !== 'HEAD')
@@ -45,6 +45,6 @@ export function serve(files: () => Files, port: number): Promise<Server> {
   });
   return new Promise((done, failed) => {
     server.once('error', failed);
-    server.listen(port, '127.0.0.1', () => done(server));
+    server.listen(port, host, () => done(server));
   });
 }

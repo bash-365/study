@@ -3,6 +3,33 @@ import type { Course } from '../src/course/types';
 
 export const tiny = (): Course => JSON.parse(readFileSync('examples/tiny.json', 'utf8')) as Course;
 
+/** The example with an exam for each topic, as a certification with two exams has them. */
+export function twoExams(): Course {
+  const course = tiny();
+  course.exams = [
+    {
+      id: 'one',
+      title: 'Exam one',
+      sections: [
+        {
+          title: 'Files',
+          minutes: 5,
+          pick: [
+            { objective: '1.1', count: 3 },
+            { objective: '1.2', count: 1 },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'two',
+      title: 'Exam two',
+      sections: [{ title: 'Reasoning', minutes: 4, pick: [{ topic: 'reasoning', count: 2 }] }],
+    },
+  ];
+  return course;
+}
+
 /** The same numbers every time. */
 export function dice(seed = 1): () => number {
   let h = seed;

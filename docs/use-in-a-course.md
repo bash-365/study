@@ -39,12 +39,24 @@ node study/study.mjs serve course.json          # http://127.0.0.1:4180/
 
 Use the same port each time. The browser keeps your progress by address, and the port is a part of it. `--port` chooses another one.
 
-LPIC-1, from a copy of bashos beside this one (on its branch `feature/lpic-1-study-site` until [bashos#229](https://github.com/bash-365/bashos/pull/229) is merged):
+### Without Node, in a container
+
+In a copy of study, with Podman or Docker:
 
 ```sh
-npm run build
-python3 ../bashos/lpic-1/tools/course.py > dist-lpic-1.json
-node dist/study.mjs serve dist-lpic-1.json
+scripts/local.sh up course.json                 # any course file; --port for another port
+scripts/local.sh up lpic-1                      # a course that courses/ knows: downloaded and exported
+scripts/local.sh up lpic-1 --from ../bashos     # the same, from the copy that you work on
+```
+
+The container can only read the directory of the course file, and only your own computer can open the site. A change of the course file is there after a reload. After a change in the repository of a course, run `up` again: it exports the course, and if that fails, the site that worked stays.
+
+To make a course known by name, add `courses/<name>.env`, with the address of its repository and the command that exports it. [`courses/lpic-1.env`](../courses/lpic-1.env) explains each line. Give each course a port of its own.
+
+The image can also check and build, for example in the CI of a course:
+
+```sh
+podman run --rm -v "$PWD:/course:ro" localhost/study check /course/course.json
 ```
 
 ## Test the site
